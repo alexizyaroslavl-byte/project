@@ -1,0 +1,6 @@
+<html>
+<style>
+   div{min-height:1em;}
+</style>
+<body>{<br/>  &quot;name&quot;: &quot;Журнал вероятностей&quot;,<br/>  &quot;short_name&quot;: &quot;Вероятность&quot;,<br/>  &quot;start_url&quot;: &quot;./index.html&quot;,<br/>  &quot;display&quot;: &quot;standalone&quot;,<br/>  &quot;background_color&quot;: &quot;#f4f6fa&quot;,<br/>  &quot;theme_color&quot;: &quot;#1a3a6b&quot;,<br/>  &quot;icons&quot;: [<br/>    { &quot;src&quot;: &quot;icon.png&quot;, &quot;sizes&quot;: &quot;192x192&quot;, &quot;type&quot;: &quot;image/png&quot; },<br/>    { &quot;src&quot;: &quot;icon.png&quot;, &quot;sizes&quot;: &quot;512x512&quot;, &quot;type&quot;: &quot;image/png&quot; }<br/>  ]<br/>}</body>
+</html>
