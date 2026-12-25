@@ -3,46 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор успеха проекта — расширенный</title>
- <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1a3a6b">
+<title>Калькулятор успеха проекта</title>
 <style>
   * { box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    max-width: 800px; margin: 0 auto; padding: 16px;
-    background: #f4f6fa; color: #222;
-  }
-  h1 { font-size: 21px; color: #1a3a6b; margin: 0 0 4px; }
-  .sub { color: #667; font-size: 13px; margin-bottom: 14px; }
-  .card {
-    background: #fff; border-radius: 12px; padding: 16px 18px;
-    margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
-  }
+  body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 18px; background: #f4f6fa; color: #222; }
+  h1 { font-size: 22px; color: #1a3a6b; margin: 0 0 4px; }
+  .sub { color: #667; font-size: 13px; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   .card h2 { font-size: 17px; margin: 0 0 10px; color: #1a3a6b; }
-  .q { font-size: 14.5px; margin: 14px 0 6px; font-weight: 600; }
+  .q { font-size: 15px; margin: 12px 0 6px; font-weight: 600; }
   .hint { font-size: 12.5px; color: #667; margin-bottom: 6px; }
-  .answers { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-  .answers label {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px; border: 1px solid #cbd2e0; border-radius: 8px;
-    font-size: 14px; cursor: pointer; background: #fafbff;
-  }
-  .answers label:hover { background: #eef3ff; }
+  .answers { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .answers label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #cbd2e0; border-radius: 20px; font-size: 14px; cursor: pointer; background: #fafbff; }
   .answers input { accent-color: #1a3a6b; }
-  input[type="text"], input[type="number"] {
-    width: 100%; padding: 9px 11px; border: 1px solid #cbd2e0;
-    border-radius: 8px; font-size: 15px; margin-bottom: 8px;
-  }
-  button {
-    padding: 10px 16px; border: none; border-radius: 8px;
-    background: #1a3a6b; color: #fff; font-size: 15px;
-    cursor: pointer; margin: 4px 6px 4px 0;
-  }
+  input[type="text"], input[type="number"] { width: 100%; padding: 9px 11px; border: 1px solid #cbd2e0; border-radius: 8px; font-size: 15px; margin-bottom: 8px; }
+  input.error { border-color: #c0392b; background: #fff5f5; }
+  button { padding: 10px 16px; border: none; border-radius: 8px; background: #1a3a6b; color: #fff; font-size: 15px; cursor: pointer; margin: 4px 6px 4px 0; }
   button:hover { background: #274e8a; }
   button.sec { background: #667; }
   button.ok { background: #1c7a45; }
-  .result { margin-top: 12px; padding: 12px; border-radius: 8px; background: #eef3ff; font-size: 14.5px; }
+  .result { margin-top: 12px; padding: 12px; border-radius: 8px; background: #eef3ff; font-size: 15px; }
   .good { background: #e6f7ec; color: #145c2e; }
   .bad { background: #fdeaea; color: #8b1c1c; }
   .warn { background: #fff6e0; color: #7a5200; }
@@ -50,215 +30,200 @@
   th, td { border: 1px solid #dde3ee; padding: 6px; text-align: center; }
   th { background: #f0f4fb; }
   .hidden { display: none; }
-  .bar { height: 8px; background: #e3e8f2; border-radius: 4px; overflow: hidden; margin-top: 4px; }
-  .bar > div { height: 100%; background: #1a3a6b; }
-  .bar.low > div { background: #c0392b; }
-  .bar.mid > div { background: #d68910; }
-  .bar.high > div { background: #1c7a45; }
+  .steps { font-size: 13px; color: #556; margin-bottom: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; background: #eef3ff; color: #1a3a6b; font-size: 12px; margin-right: 6px; }
 </style>
 </head>
 <body>
 
 <h1>Калькулятор успеха проекта</h1>
-<div class="sub">20 вопросов → точный прогноз → обновление по сигналам (Байес) → сравнение с фактом (Brier)</div>
+<div class="sub">Приложение анализирует тему, задаёт вопросы, считает вероятность, обновляет её по Байесу и сравнивает с фактом</div>
+
+<div class="steps">
+  <span class="badge">Шаг 1: тема + опрос → прогноз</span>
+  <span class="badge">Шаг 2: сигналы → Байес</span>
+  <span class="badge">Шаг 3: факт → Brier</span>
+</div>
 
 <!-- ШАГ 1 -->
 <div class="card" id="step1">
-  <h2>Шаг 1. Ответь на 20 вопросов</h2>
+  <h2>Шаг 1. Тема проекта и вопросы</h2>
 
-  <div class="q">0) Название проекта и критерии</div>
-  <input id="projectName" type="text" placeholder="Название проекта">
-  <input id="existDef" type="text" placeholder="Что значит «существует» (критерий)">
-  <input id="goodDef" type="text" placeholder="Что значит «хорош» (критерий)">
+  <div class="q">1) Как называется тема проекта? <span style="color:#c0392b">*</span></div>
+  <div class="hint">Поле обязательно (минимум 5 символов). Приложение разберёт ключевые слова и контекст.</div>
+  <input id="projectName" type="text" placeholder="Например: приложение для учёта расходов / реферат о звёздах / полететь на Марс" required>
+  <button class="sec" onclick="analyzeTopic()">Проанализировать тему</button>
+  <div id="topicResult" class="result hidden"></div>
 
-  <h2 style="font-size:15px;margin-top:18px;">Блок А. Будет ли проект существовать (6 вопросов)</h2>
-
-  <div class="q">1) Ты уже начал(а) работу?</div>
+  <div class="q">2) Этот проект ты делаешь по программе (обязательно) или по своей инициативе?</div>
   <div class="answers">
-    <label><input type="radio" name="q1" value="0.97" checked> Да, работаю регулярно</label>
-    <label><input type="radio" name="q1" value="0.85"> Да, но только начал(а)</label>
-    <label><input type="radio" name="q1" value="0.65"> Пока только план</label>
-    <label><input type="radio" name="q1" value="0.45"> Только идея</label>
+    <label><input type="radio" name="q2" value="1" checked> Обязательно по программе</label>
+    <label><input type="radio" name="q2" value="0.85"> Скорее обязательно</label>
+    <label><input type="radio" name="q2" value="0.65"> По своей инициативе, но есть срок</label>
+    <label><input type="radio" name="q2" value="0.45"> Полностью по своей инициативе, без срока</label>
   </div>
 
-  <div class="q">2) Сколько времени осталось до срока?</div>
+  <div class="q">3) Интересно ли тебе делать этот проект?</div>
   <div class="answers">
-    <label><input type="radio" name="q2" value="0.97" checked> Больше месяца</label>
-    <label><input type="radio" name="q2" value="0.88"> 2–4 недели</label>
-    <label><input type="radio" name="q2" value="0.72"> 1–2 недели</label>
-    <label><input type="radio" name="q2" value="0.55"> Меньше недели</label>
+    <label><input type="radio" name="q3" value="1" checked> Очень интересно</label>
+    <label><input type="radio" name="q3" value="0.85"> Скорее интересно</label>
+    <label><input type="radio" name="q3" value="0.65"> Нейтрально</label>
+    <label><input type="radio" name="q3" value="0.5"> Неинтересно, через силу</label>
   </div>
 
-  <div class="q">3) Был ли у тебя опыт срывов сроков по похожим проектам?</div>
+  <div class="q">4) Сколько разделов (глав) уже готово полностью?</div>
   <div class="answers">
-    <label><input type="radio" name="q3" value="0.96" checked> Никогда не срывал(а)</label>
-    <label><input type="radio" name="q3" value="0.82"> Иногда срывал(а)</label>
-    <label><input type="radio" name="q3" value="0.65"> Часто срывал(а)</label>
-    <label><input type="radio" name="q3" value="0.50"> Почти всегда срываю</label>
+    <label><input type="radio" name="q4" value="1" checked> Все готовы</label>
+    <label><input type="radio" name="q4" value="0.75"> Больше половины</label>
+    <label><input type="radio" name="q4" value="0.5"> Меньше половины</label>
+    <label><input type="radio" name="q4" value="0.3"> Ещё не начаты</label>
   </div>
 
-  <div class="q">4) Насколько ты уверен(а), что доведёшь до конца?</div>
+  <div class="q">5) Сколько дней осталось до срока сдачи?</div>
   <div class="answers">
-    <label><input type="radio" name="q4" value="0.96" checked> Очень уверен(а)</label>
-    <label><input type="radio" name="q4" value="0.82"> Скорее уверен(а)</label>
-    <label><input type="radio" name="q4" value="0.65"> Не уверен(а)</label>
-    <label><input type="radio" name="q4" value="0.45"> Скорее не доведу</label>
+    <label><input type="radio" name="q5" value="1" checked> Больше 30 дней</label>
+    <label><input type="radio" name="q5" value="0.85"> 14–30 дней</label>
+    <label><input type="radio" name="q5" value="0.65"> 7–13 дней</label>
+    <label><input type="radio" name="q5" value="0.45"> Меньше 7 дней</label>
   </div>
 
-  <div class="q">5) Есть ли у тебя план по разделам и срокам?</div>
+  <div class="q">6) Когда ты делал(а) последний похожий проект?</div>
   <div class="answers">
-    <label><input type="radio" name="q5" value="0.96" checked> Да, подробный</label>
-    <label><input type="radio" name="q5" value="0.82"> Примерный</label>
-    <label><input type="radio" name="q5" value="0.62"> Плана нет</label>
+    <label><input type="radio" name="q6" value="1" checked> Менее месяца назад</label>
+    <label><input type="radio" name="q6" value="0.9"> Менее полугода назад</label>
+    <label><input type="radio" name="q6" value="0.8"> Менее года назад</label>
+    <label><input type="radio" name="q6" value="0.7"> Более года назад</label>
+    <label><input type="radio" name="q6" value="0.55"> Никогда</label>
   </div>
 
-  <div class="q">6) Насколько ты обычно доводишь начатое до конца?</div>
+  <div class="q">7) Сколько часов в неделю ты реально можешь выделять на проект?</div>
   <div class="answers">
-    <label><input type="radio" name="q6" value="0.95" checked> Почти всегда</label>
-    <label><input type="radio" name="q6" value="0.80"> Через силу, но довожу</label>
-    <label><input type="radio" name="q6" value="0.60"> Часто бросаю</label>
-    <label><input type="radio" name="q6" value="0.45"> Почти всегда бросаю</label>
+    <label><input type="radio" name="q7" value="0.95" checked> Больше 7 часов</label>
+    <label><input type="radio" name="q7" value="0.8"> 4–7 часов</label>
+    <label><input type="radio" name="q7" value="0.65"> 1–3 часа</label>
+    <label><input type="radio" name="q7" value="0.45"> Меньше 1 часа</label>
   </div>
 
-  <h2 style="font-size:15px;margin-top:18px;">Блок Б. Будет ли проект хорошим (при условии, что существует) (7 вопросов)</h2>
-
-  <div class="q">7) Будешь ли проверять качество (друг, наставник, чек-лист)?</div>
+  <div class="q">8) Насколько подробный план по разделам и датам у тебя есть?</div>
   <div class="answers">
-    <label><input type="radio" name="q7" value="0.95" checked> Обязательно, несколько раз</label>
-    <label><input type="radio" name="q7" value="0.80"> Один раз</label>
-    <label><input type="radio" name="q7" value="0.60"> Может быть</label>
-    <label><input type="radio" name="q7" value="0.45"> Не буду</label>
+    <label><input type="radio" name="q8" value="0.95" checked> План по каждому разделу с датами</label>
+    <label><input type="radio" name="q8" value="0.8"> Общий план с примерными датами</label>
+    <label><input type="radio" name="q8" value="0.6"> Только список разделов</label>
+    <label><input type="radio" name="q8" value="0.45"> Плана нет</label>
   </div>
 
-  <div class="q">8) Насколько ты понимаешь требования к качеству (критерии оценки)?</div>
+  <div class="q">9) Кто будет проверять проект перед сдачей?</div>
   <div class="answers">
-    <label><input type="radio" name="q8" value="0.95" checked> Точно знаю все критерии</label>
-    <label><input type="radio" name="q8" value="0.80"> Примерно понимаю</label>
-    <label><input type="radio" name="q8" value="0.60"> Пока не разбирался(ась)</label>
-    <label><input type="radio" name="q8" value="0.45"> Не знаю</label>
+    <label><input type="radio" name="q9" value="0.95" checked> Наставник и друг по чек-листу</label>
+    <label><input type="radio" name="q9" value="0.8"> Только друг / одноклассник</label>
+    <label><input type="radio" name="q9" value="0.65"> Только наставник</label>
+    <label><input type="radio" name="q9" value="0.5"> Никто, проверю сам(а)</label>
   </div>
 
-  <div class="q">9) Есть ли у тебя пример или шаблон хорошей работы?</div>
+  <div class="q">10) Что происходит, если ты отстаёшь от плана?</div>
   <div class="answers">
-    <label><input type="radio" name="q9" value="0.95" checked> Да, разобрал(а) пример</label>
-    <label><input type="radio" name="q9" value="0.80"> Видел(а), но не разбирал(а)</label>
-    <label><input type="radio" name="q9" value="0.60"> Нет примера</label>
+    <label><input type="radio" name="q10" value="0.9" checked> Сразу перестраиваю план и догоняю</label>
+    <label><input type="radio" name="q10" value="0.75"> Догоняю в последний момент</label>
+    <label><input type="radio" name="q10" value="0.55"> Часто бросаю</label>
   </div>
 
-  <div class="q">10) Сколько времени ты готов(а) уделять доработке качества?</div>
+  <div class="q">11) Сколько нужных источников и материалов уже собрано?</div>
   <div class="answers">
-    <label><input type="radio" name="q10" value="0.95" checked> Много, пока не станет хорошо</label>
-    <label><input type="radio" name="q10" value="0.80"> Средне</label>
-    <label><input type="radio" name="q10" value="0.60"> Минимум</label>
-    <label><input type="radio" name="q10" value="0.45"> Только чтобы сдать</label>
+    <label><input type="radio" name="q11" value="0.95" checked> Все (100%)</label>
+    <label><input type="radio" name="q11" value="0.8"> Больше половины</label>
+    <label><input type="radio" name="q11" value="0.65"> Меньше половины</label>
+    <label><input type="radio" name="q11" value="0.5"> Почти ничего</label>
   </div>
 
-  <div class="q">11) Будешь ли ты перепроверять факты и расчёты?</div>
+  <div class="q">12) Сколько времени ты уже потратил(а) на проект?</div>
   <div class="answers">
-    <label><input type="radio" name="q11" value="0.95" checked> Да, всё проверю</label>
-    <label><input type="radio" name="q11" value="0.80"> Ключевое проверю</label>
-    <label><input type="radio" name="q11" value="0.60"> Вряд ли</label>
-    <label><input type="radio" name="q11" value="0.45"> Нет</label>
+    <label><input type="radio" name="q12" value="0.95" checked> Много, работа идёт</label>
+    <label><input type="radio" name="q12" value="0.8"> Немного, но начал(а)</label>
+    <label><input type="radio" name="q12" value="0.6"> Почти ничего</label>
   </div>
 
-  <div class="q">12) Насколько тебе интересна тема проекта?</div>
+  <div class="q">13) Есть ли у тебя конкретные дни и часы для работы над проектом?</div>
   <div class="answers">
-    <label><input type="radio" name="q12" value="0.95" checked> Очень интересна</label>
-    <label><input type="radio" name="q12" value="0.80"> Скорее интересна</label>
-    <label><input type="radio" name="q12" value="0.62"> Нейтрально</label>
-    <label><input type="radio" name="q12" value="0.48"> Неинтересна</label>
+    <label><input type="radio" name="q13" value="0.9" checked> Да, в календаре</label>
+    <label><input type="radio" name="q13" value="0.75"> Примерно, без записи</label>
+    <label><input type="radio" name="q13" value="0.55"> Нет</label>
   </div>
 
-  <div class="q">13) Есть ли у тебя поддержка (наставник, друзья, семья)?</div>
+  <div class="q">14) Как часто ты будешь сверять готовность с планом?</div>
   <div class="answers">
-    <label><input type="radio" name="q13" value="0.95" checked> Да, активная</label>
-    <label><input type="radio" name="q13" value="0.80"> Есть, но небольшая</label>
-    <label><input type="radio" name="q13" value="0.62"> Скорее нет</label>
-    <label><input type="radio" name="q13" value="0.48"> Нет</label>
+    <label><input type="radio" name="q14" value="0.9" checked> Каждую неделю</label>
+    <label><input type="radio" name="q14" value="0.75"> Раз в две недели</label>
+    <label><input type="radio" name="q14" value="0.6"> Только в конце</label>
   </div>
 
-  <h2 style="font-size:15px;margin-top:18px;">Блок В. Внешние и личные риски (7 вопросов)</h2>
-
-  <div class="q">14) Насколько ты загружен(а) другими делами (учёба, кружки)?</div>
+  <div class="q">15) Есть ли человек, к которому можно обратиться за помощью по теме?</div>
   <div class="answers">
-    <label><input type="radio" name="q14" value="0.95" checked> Почти свободен(на)</label>
-    <label><input type="radio" name="q14" value="0.80"> Средняя загрузка</label>
-    <label><input type="radio" name="q14" value="0.62"> Сильная загрузка</label>
-    <label><input type="radio" name="q14" value="0.45"> Очень сильная</label>
+    <label><input type="radio" name="q15" value="0.9" checked> Да, наставник / учитель</label>
+    <label><input type="radio" name="q15" value="0.75"> Да, но только по мелочам</label>
+    <label><input type="radio" name="q15" value="0.6"> Нет</label>
   </div>
 
-  <div class="q">15) Бывают ли у тебя проблемы с концентрацией/прокрастинацией?</div>
+  <div class="q">16) Сколько разделов требуют переделки или доработки?</div>
   <div class="answers">
-    <label><input type="radio" name="q15" value="0.95" checked> Почти нет</label>
-    <label><input type="radio" name="q15" value="0.80"> Иногда</label>
-    <label><input type="radio" name="q15" value="0.62"> Часто</label>
-    <label><input type="radio" name="q15" value="0.45"> Постоянно</label>
+    <label><input type="radio" name="q16" value="0.9" checked> Ни одного, всё готово</label>
+    <label><input type="radio" name="q16" value="0.75"> 1–2 раздела</label>
+    <label><input type="radio" name="q16" value="0.6"> Больше половины</label>
+    <label><input type="radio" name="q16" value="0.45"> Почти всё</label>
   </div>
 
-  <div class="q">16) Есть ли у тебя доступ к нужным ресурсам (компьютер, интернет, литература)?</div>
+  <div class="q">17) Делал(а) ли ты раньше проект с похожим объёмом работы?</div>
   <div class="answers">
-    <label><input type="radio" name="q16" value="0.97" checked> Полный доступ</label>
-    <label><input type="radio" name="q16" value="0.82"> В основном есть</label>
-    <label><input type="radio" name="q16" value="0.62"> Ограничен</label>
-    <label><input type="radio" name="q16" value="0.45"> Почти нет</label>
+    <label><input type="radio" name="q17" value="0.95" checked> Да, несколько раз</label>
+    <label><input type="radio" name="q17" value="0.8"> Один раз</label>
+    <label><input type="radio" name="q17" value="0.65"> Нет</label>
   </div>
 
-  <div class="q">17) Насколько ты склонен(на) менять план на ходу?</div>
+  <div class="q">18) Будешь ли проверять каждый готовый раздел сразу после написания?</div>
   <div class="answers">
-    <label><input type="radio" name="q17" value="0.93" checked> Следую плану</label>
-    <label><input type="radio" name="q17" value="0.80"> Иногда меняю</label>
-    <label><input type="radio" name="q17" value="0.62"> Часто меняю</label>
-    <label><input type="radio" name="q17" value="0.48"> Постоянно всё переделываю</label>
+    <label><input type="radio" name="q18" value="0.9" checked> Да, сразу</label>
+    <label><input type="radio" name="q18" value="0.75"> Через несколько дней</label>
+    <label><input type="radio" name="q18" value="0.6"> Только в конце</label>
   </div>
 
-  <div class="q">18) Будешь ли ты вести журнал прогресса (записывать сигналы)?</div>
+  <div class="q">19) Есть ли у тебя чёткий список критериев, по которым проект считается хорошим?</div>
   <div class="answers">
-    <label><input type="radio" name="q18" value="0.95" checked> Да, регулярно</label>
-    <label><input type="radio" name="q18" value="0.80"> Иногда</label>
-    <label><input type="radio" name="q18" value="0.60"> Вряд ли</label>
-    <label><input type="radio" name="q18" value="0.45"> Нет</label>
+    <label><input type="radio" name="q19" value="0.95" checked> Да, записан</label>
+    <label><input type="radio" name="q19" value="0.8"> Примерно знаю</label>
+    <label><input type="radio" name="q19" value="0.6"> Нет</label>
   </div>
 
-  <div class="q">19) Насколько ты критичен(на) к своей работе?</div>
+  <div class="q">20) Сколько раз ты готов(а) переделывать раздел, если он не проходит проверку?</div>
   <div class="answers">
-    <label><input type="radio" name="q19" value="0.93" checked> Замечаю ошибки и исправляю</label>
-    <label><input type="radio" name="q19" value="0.80"> Иногда замечаю</label>
-    <label><input type="radio" name="q19" value="0.62"> Редко перепроверяю</label>
-    <label><input type="radio" name="q19" value="0.48"> Считаю, что всё и так хорошо</label>
+    <label><input type="radio" name="q20" value="0.95" checked> Много раз, пока не станет хорошо</label>
+    <label><input type="radio" name="q20" value="0.8"> 2–3 раза</label>
+    <label><input type="radio" name="q20" value="0.6"> 1 раз</label>
+    <label><input type="radio" name="q20" value="0.45"> Не готов(а) переделывать</label>
   </div>
 
-  <div class="q">20) Насколько ты готов(а) попросить помощь, если застрянешь?</div>
-  <div class="answers">
-    <label><input type="radio" name="q20" value="0.95" checked> Сразу попрошу</label>
-    <label><input type="radio" name="q20" value="0.80"> Если совсем застряну</label>
-    <label><input type="radio" name="q20" value="0.62"> Скорее буду мучиться сам(а)</label>
-    <label><input type="radio" name="q20" value="0.48"> Не буду просить</label>
-  </div>
-
-  <button onclick="calculate()">Посчитать вероятность →</button>
+  <button onclick="calculateFromAnswers()">Посчитать вероятность →</button>
   <div id="step1Result" class="result hidden"></div>
 </div>
 
 <!-- ШАГ 2 -->
 <div class="card hidden" id="step2">
-  <h2>Шаг 2. Обновление по сигналам (Байес)</h2>
-  <div class="hint">Опиши, что сделал(а) или что случилось. Приложение спросит, насколько это типично для хорошего и плохого проекта, и пересчитает вероятность.</div>
+  <h2>Шаг 2. Что произошло? (обновление по Байесу)</h2>
+  <div class="hint">Опиши, что сделал или что случилось. Приложение спросит, насколько это типично для хорошего и плохого проекта, и пересчитает вероятность.</div>
 
   <div class="q">Что произошло?</div>
   <input id="signalText" type="text" placeholder="Например: сделал 1-й раздел в срок / отстал на неделю">
 
   <div class="q">Насколько этот сигнал типичен для ХОРОШЕГО проекта?</div>
   <div class="answers">
-    <label><input type="radio" name="sigGood" value="0.95" checked> Очень типичен</label>
-    <label><input type="radio" name="sigGood" value="0.75"> Скорее типичен</label>
-    <label><input type="radio" name="sigGood" value="0.40"> Мало типичен</label>
+    <label><input type="radio" name="sigGood" value="0.9" checked> Очень типичен</label>
+    <label><input type="radio" name="sigGood" value="0.7"> Скорее типичен</label>
+    <label><input type="radio" name="sigGood" value="0.4"> Мало типичен</label>
   </div>
 
   <div class="q">Насколько этот сигнал типичен для ПЛОХОГО проекта?</div>
   <div class="answers">
-    <label><input type="radio" name="sigBad" value="0.30"> Редко бывает</label>
-    <label><input type="radio" name="sigBad" value="0.50" checked> Бывает</label>
-    <label><input type="radio" name="sigBad" value="0.80"> Очень типичен</label>
+    <label><input type="radio" name="sigBad" value="0.3"> Редко бывает</label>
+    <label><input type="radio" name="sigBad" value="0.5" checked> Бывает</label>
+    <label><input type="radio" name="sigBad" value="0.8"> Очень типичен</label>
   </div>
 
   <button onclick="addSignal()">Добавить сигнал</button>
@@ -271,85 +236,203 @@
 <!-- ШАГ 3 -->
 <div class="card hidden" id="step3">
   <h2>Шаг 3. Факт и сравнение (Brier score)</h2>
+
   <div class="q">Факт: проект существует? (1 — да, 0 — нет)</div>
   <input id="factExist" type="number" step="1" min="0" max="1" value="1">
+
   <div class="q">Факт: проект хорош? (1 — да, 0 — нет)</div>
   <input id="factGood" type="number" step="1" min="0" max="1" value="1">
 
   <button class="ok" onclick="compareFact()">Сравнить прогноз и факт</button>
   <div id="finalResult" class="result hidden"></div>
+
   <button class="sec" onclick="resetAll()">Начать новый проект</button>
 </div>
 
 <script>
 let state = null;
-
-function loadState() {
-  const s = localStorage.getItem('prob_project_state_v3');
-  if (s) state = JSON.parse(s);
-}
-function saveState() {
-  localStorage.setItem('prob_project_state_v3', JSON.stringify(state));
-}
+let topicAnalysis = null;
 
 function val(name) {
   const el = document.querySelector('input[name="' + name + '"]:checked');
   return el ? parseFloat(el.value) : 0.5;
 }
 
-function clamp(x) { return Math.max(0, Math.min(1, x)); }
-
-// Вес факторов: сумма весов = 1 внутри каждого блока
-const WEIGHTS = {
-  exist: { q1: 0.25, q2: 0.15, q3: 0.15, q4: 0.20, q5: 0.15, q6: 0.10 },
-  good:  { q7: 0.20, q8: 0.15, q9: 0.10, q10: 0.15, q11: 0.10, q12: 0.10, q13: 0.10, q14: 0.10 },
-  risk:  { q15: 0.25, q16: 0.15, q17: 0.15, q18: 0.15, q19: 0.15, q20: 0.15 }
-};
-
-function weightedAvg(block, weights) {
-  let sum = 0, wsum = 0;
-  for (const k in weights) {
-    const v = val(k);
-    sum += v * weights[k];
-    wsum += weights[k];
+function requireTopic() {
+  const input = document.getElementById('projectName');
+  const raw = input.value.trim();
+  const compact = raw.replace(/\s+/g, '');
+  if (compact.length < 5) {
+    input.classList.add('error');
+    input.focus();
+    alert('Тема не засчитана: введите название не короче 5 символов (без учёта пробелов).');
+    return null;
   }
-  return clamp(sum / wsum);
+  input.classList.remove('error');
+  return raw;
 }
 
-function calculate() {
-  const name = document.getElementById('projectName').value.trim() || 'Мой проект';
-  const existDef = document.getElementById('existDef').value.trim() || 'проект доведён до конца';
-  const goodDef = document.getElementById('goodDef').value.trim() || 'проект качественный';
+function analyzeTopic() {
+  const text = requireTopic();
+  const res = document.getElementById('topicResult');
+  res.classList.remove('hidden');
 
-  const a = weightedAvg('exist', WEIGHTS.exist);
-  const b = weightedAvg('good', WEIGHTS.good);
-  const c = weightedAvg('risk', WEIGHTS.risk);
+  if (!text) {
+    res.className = 'result warn';
+    res.innerHTML = 'Тема не засчитана: введите название не короче 5 символов.';
+    topicAnalysis = null;
+    return;
+  }
 
-  // P(существует): среднее блока А и блока В (риски)
-  const pExist = clamp(a * 0.8 + c * 0.2);
+  const lower = text.toLowerCase();
 
-  // P(хорошо | существует): блок Б, скорректированный рисками (0.7*Б + 0.3*В)
-  const pGoodGivenExist = clamp(b * 0.7 + c * 0.3);
+  const hardImpossible = [
+    'машина времени', 'путешествие во времени', 'перемещение во времени', 'телепорт', 'телепортац',
+    'портал', 'кротовая нора', 'варп', 'гиперпрыжок', 'искривление пространства',
+    'бессмерт', 'вечная жизнь', 'вечная молодость', 'вечное здоровье', 'воскрешен', 'переселение душ',
+    'загробн', 'жизнь после смерти', 'душа человека в машине', 'перенос сознания',
+    'суперсила', 'сверхспособност', 'левитац', 'телекинез', 'пирокинез', 'телепати',
+    'невидимост', 'невидимк', 'читать мысли', 'управлять погодой', 'летать без крыльев',
+    'магия', 'волшебств', 'заклинани', 'колдовств', 'чародейств', 'магическ', 'сказочн',
+    'миф', 'легенд', 'чудо', 'бог', 'ангел', 'демон', 'дьявол', 'рай', 'ад',
+    'антигравитац', 'вечный двигатель', 'холодный синтез', 'терраформир', 'клонирован',
+    'телепортация', 'построить звезду', 'создать вселенную', 'создать планету',
+    'черная дыра', 'черную дыру', 'экзопланет', 'межгалактическ', 'вся вселенная',
+    'спасти вселенную', 'все человечество', 'спасти человечество', 'колонизир',
+    'нло', 'инопланет', 'пришельц', 'внеземн', 'контакт с цивилизац',
+    'стать бессмертным', 'стать богом', 'управлять миром', 'захватить мир',
+    'изменить прошлое', 'предсказать будущее', 'увидеть будущее'
+  ];
 
-  const pTotal = pExist * pGoodGivenExist;
+  const hugeScale = [
+    'миллиард', 'триллион', 'квадриллион', 'весь мир', 'всю планету', 'все страны',
+    'вся земля', 'спасти мир', 'спасти планету', 'освоить', 'покорить весь',
+    'выучить все языки', 'прочитать все книги', 'обойти всю землю', 'объехать весь мир',
+    'прожить 1000 лет', 'прожить тысячу лет', 'выиграть олимпиад', 'стать президент',
+    'разбогатеть за день', 'стать миллионером за', 'вылечить все болезни',
+    'накормить весь мир', 'построить город', 'построить страну', 'создать компанию-миллиард'
+  ];
 
-  state = {
-    name, existDef, goodDef,
-    a, b, c, pExist, pGoodGivenExist, pTotalInitial: pTotal, pTotal,
-    history: [], finished: false
-  };
-  saveState();
+  const softTriggers = [
+    'марс', 'космос', 'космическ', 'полететь', 'полет', 'ракета', 'звезд', 'звезда', 'звёзд',
+    'галактик', 'вселенн', 'луна', 'сатурн', 'юпитер', 'венер', 'меркури', 'нептун',
+    'плутон', 'уран', 'солнечная система', 'орбита', 'астероид', 'комета', 'метеор',
+    'миллион', 'покорить', 'добраться', 'достичь', 'исследовать', 'открыть',
+    'изобрести', 'создать', 'построить', 'написать', 'снять', 'основать'
+  ];
+
+  const amplifiers = [
+    'полететь', 'полет', 'колонизир', 'освоить', 'покорить', 'добраться',
+    'за день', 'за неделю', 'за месяц', 'за год', 'с нуля', 'самому', 'сам',
+    'в одиночку', 'без денег', 'без помощи', 'весь', 'всю', 'все',
+    'быстро', 'мгновенно', 'за один раз', 'навсегда'
+  ];
+
+  const safeContexts = [
+    'реферат', 'доклад', 'обзор', 'статья', 'сообщение', 'исследование', 'анализ',
+    'изучить', 'история', 'наблюдать', 'увидеть', 'фотограф', 'телескоп', 'астроном',
+    'план', 'как устроен', 'что такое', 'презентация', 'информация о', 'описание',
+    'урок', 'доклад о', 'проект о', 'викторина', 'кроссворд', 'стих', 'рисунок',
+    'макет', 'модель', 'схема', 'карта', 'атлас', 'энциклопедия'
+  ];
+
+  const foundHard = hardImpossible.find(w => lower.includes(w));
+  const foundHuge = hugeScale.find(w => lower.includes(w));
+  const foundSoft = softTriggers.find(w => lower.includes(w));
+  const foundAmp = amplifiers.find(w => lower.includes(w));
+  const foundSafe = safeContexts.find(w => lower.includes(w));
+
+  const realisticTypes = [
+    { key: 'приложение', words: ['приложение', 'программа', 'сайт', 'бот', 'игра', 'калькулятор', 'сервис', 'парсер', 'скрипт'], feasibility: 0.95, tip: 'технический проект: важно заранее проверить, что хватит времени на код и интерфейс' },
+    { key: 'исследование', words: ['исследование', 'анализ', 'эксперимент', 'опрос', 'статистика', 'вероятност', 'байес', 'калибровк', 'модель'], feasibility: 0.95, tip: 'исследовательский проект: важны источники, план и проверка гипотезы' },
+    { key: 'реферат', words: ['реферат', 'доклад', 'обзор', 'статья', 'сообщение', 'эссе'], feasibility: 0.95, tip: 'текстовый проект: главное — план разделов и проверка на понятность' },
+    { key: 'выступление', words: ['выступление', 'презентация', 'защита', 'спич', 'лекция'], feasibility: 0.95, tip: 'устный проект: обязательно проверь текст на друге и отрепетируй' },
+    { key: 'творческий', words: ['рисунок', 'видео', 'клип', 'музыка', 'дизайн', 'макет', 'фото', 'постер', 'комикс', 'плакат'], feasibility: 0.95, tip: 'творческий проект: заложи время на несколько итераций' }
+  ];
+
+  let foundType = null;
+  for (const t of realisticTypes) {
+    if (t.words.some(w => lower.includes(w))) { foundType = t; break; }
+  }
+
+  let typeName, feasibility, tip, reason;
+
+  if (foundHard) {
+    typeName = 'нереалистичная / фантастическая';
+    feasibility = 0.02;
+    tip = 'тема содержит жёсткий маркер недостижимости («' + foundHard + '») — в рамках школьного проекта это практически невыполнимо';
+    reason = 'низкая реализуемость: фантастика или невозможное явление';
+  } else if (foundHuge) {
+    typeName = 'гигантский масштаб';
+    feasibility = 0.10;
+    tip = 'тема содержит маркер огромного масштаба («' + foundHuge + '») — объём несоизмерим со школьным проектом';
+    reason = 'низкая реализуемость: масштаб';
+  } else if (foundSoft && foundAmp && !foundSafe) {
+    typeName = 'нереалистичная (по контексту)';
+    feasibility = 0.05;
+    tip = 'сочетание «' + foundSoft + '» и «' + foundAmp + '» указывает на недостижимую цель';
+    reason = 'низкая реализуемость: мягкий триггер + усилитель';
+  } else if (foundType) {
+    typeName = foundType.key;
+    feasibility = foundType.feasibility;
+    tip = foundType.tip;
+    reason = 'тип определён по ключевым словам';
+  } else if (foundSoft && foundSafe) {
+    typeName = 'общий (безопасный контекст)';
+    feasibility = 0.95;
+    tip = 'слово «' + foundSoft + '» в безопасном контексте («' + foundSafe + '») — тема реалистична';
+    reason = 'безопасный контекст';
+  } else {
+    typeName = 'общий';
+    feasibility = 0.95;
+    tip = 'тип не распознан по ключевым словам — оценка нейтральная';
+    reason = 'нейтральная оценка';
+  }
+
+  const wordsCount = lower.split(/\s+/).filter(Boolean).length;
+  if (!foundHard && !foundHuge && !(foundSoft && foundAmp && !foundSafe)) {
+    if (wordsCount > 15) { feasibility = Math.min(1, feasibility + 0.0); tip += '; тема сформулирована подробно — это плюс'; }
+  }
+
+  topicAnalysis = { typeName, feasibility, tip, reason, text };
+
+  res.className = 'result ' + (feasibility >= 0.9 ? 'good' : feasibility >= 0.5 ? 'warn' : 'bad');
+  res.innerHTML =
+    '<b>Анализ темы:</b><br>' +
+    'Тип проекта: <b>' + typeName + '</b><br>' +
+    'Оценка реализуемости темы: <b>' + Math.round(feasibility * 100) + '%</b><br>' +
+    'Причина: ' + reason + '<br>' +
+    'Подсказка: ' + tip;
+}
+
+function calculateFromAnswers() {
+  const text = requireTopic();
+  if (!text) return;
+
+  const name = text;
+  const a = {};
+  for (let i = 2; i <= 20; i++) a['q' + i] = val('q' + i);
+
+  const existParts = [a.q2, a.q3, a.q4, a.q5, a.q6, a.q7, a.q10, a.q11, a.q12, a.q13, a.q14, a.q15, a.q16, a.q17, a.q18, a.q20];
+  const pExist = clamp(geoMean(existParts));
+
+  const goodParts = [a.q8, a.q9, a.q19];
+  const pGoodGivenExist = clamp(geoMean(goodParts));
+
+  if (!topicAnalysis || topicAnalysis.text !== text) analyzeTopic();
+  const topicFactor = topicAnalysis ? topicAnalysis.feasibility : 1;
+  const pTotal = pExist * pGoodGivenExist * topicFactor;
+
+  state = { name, answers: a, topicAnalysis, pExist, pGoodGivenExist, topicFactor, pTotalInitial: pTotal, pTotal, history: [], finished: false };
 
   const res = document.getElementById('step1Result');
   res.classList.remove('hidden');
-  res.className = 'result good';
+  res.className = 'result ' + (topicFactor < 0.2 ? 'bad' : 'good');
   res.innerHTML =
-    '<b>Прогноз по 20 вопросам:</b><br>' +
-    'Блок А (существование): ' + a.toFixed(3) + '<br>' +
-    'Блок Б (качество): ' + b.toFixed(3) + '<br>' +
-    'Блок В (риски/ресурсы): ' + c.toFixed(3) + '<br>' +
-    'P(существует) = ' + pExist.toFixed(3) + '<br>' +
-    'P(хорошо | существует) = ' + pGoodGivenExist.toFixed(3) + '<br>' +
+    '<b>Твой прогноз:</b><br>' +
+    '<b>P(существует) = ' + pExist.toFixed(3) + '</b><br>' +
+    '<b>P(хорошо | существует) = ' + pGoodGivenExist.toFixed(3) + '</b><br>' +
+    'Коэффициент темы: <b>' + topicFactor.toFixed(2) + '</b> (' + (topicAnalysis ? topicAnalysis.typeName : '—') + ')<br>' +
     '<b>Итоговая P(хорошо) = ' + pTotal.toFixed(3) + ' (' + (pTotal*100).toFixed(1) + '%)</b>';
 
   document.getElementById('step2').classList.remove('hidden');
@@ -358,108 +441,57 @@ function calculate() {
   renderHistory();
 }
 
+function geoMean(arr) { const prod = arr.reduce((acc, x) => acc * x, 1); return Math.pow(prod, 1 / arr.length); }
+
 function addSignal() {
-  if (!state) { alert('Сначала ответь на вопросы на шаге 1'); return; }
+  if (!state) { alert('Сначала пройди опрос на шаге 1'); return; }
   if (state.finished) { alert('Проект завершён. Начни новый.'); return; }
-
   const text = document.getElementById('signalText').value.trim() || 'Сигнал';
-  const pSG = val('sigGood');
-  const pSB = val('sigBad');
-
+  const pSG = val('sigGood'); const pSB = val('sigBad');
   const pH = state.pTotal;
   const pSignal = pSG * pH + pSB * (1 - pH);
   const pHnew = pSignal === 0 ? 0 : (pSG * pH) / pSignal;
-
   state.history.push({ text, pSG, pSB, before: pH, after: pHnew });
   state.pTotal = pHnew;
-  saveState();
 
   const res = document.getElementById('signalResult');
-  res.classList.remove('hidden');
-  res.className = 'result good';
-  res.innerHTML =
-    '<b>Сигнал: ' + escapeHtml(text) + '</b><br>' +
-    'P(сигнал) = ' + pSignal.toFixed(3) + '<br>' +
-    'P(хорошо): было ' + pH.toFixed(3) + ' → стало <b>' + pHnew.toFixed(3) +
-    ' (' + (pHnew*100).toFixed(1) + '%)</b>';
-
-  document.getElementById('signalText').value = '';
-  renderHistory();
+  res.classList.remove('hidden'); res.className = 'result good';
+  res.innerHTML = '<b>Сигнал: ' + escapeHtml(text) + '</b><br>P(сигнал) = ' + pSignal.toFixed(3) + '<br>P(хорошо): было ' + pH.toFixed(3) + ' → стало <b>' + pHnew.toFixed(3) + ' (' + (pHnew*100).toFixed(1) + '%)</b>';
+  document.getElementById('signalText').value = ''; renderHistory();
 }
 
 function renderHistory() {
   const box = document.getElementById('historyBox');
   if (!state || state.history.length === 0) { box.innerHTML = ''; return; }
   let html = '<h2 style="font-size:15px;margin-top:16px;">Журнал сигналов</h2><table><tr><th>Сигнал</th><th>P(сигнал|хорошо)</th><th>P(сигнал|плохо)</th><th>P(хорошо) до</th><th>P(хорошо) после</th></tr>';
-  state.history.forEach(h => {
-    html += '<tr><td>' + escapeHtml(h.text) + '</td><td>' + h.pSG.toFixed(2) + '</td><td>' + h.pSB.toFixed(2) + '</td><td>' + h.before.toFixed(3) + '</td><td><b>' + h.after.toFixed(3) + '</b></td></tr>';
-  });
-  html += '</table>';
-  box.innerHTML = html;
+  state.history.forEach(h => { html += '<tr><td>' + escapeHtml(h.text) + '</td><td>' + h.pSG.toFixed(2) + '</td><td>' + h.pSB.toFixed(2) + '</td><td>' + h.before.toFixed(3) + '</td><td><b>' + h.after.toFixed(3) + '</b></td></tr>'; });
+  html += '</table>'; box.innerHTML = html;
 }
 
-function goToFact() {
-  if (!state) { alert('Сначала ответь на вопросы'); return; }
-  document.getElementById('step3').scrollIntoView({behavior:'smooth'});
-}
+function goToFact() { if (!state) { alert('Сначала пройди опрос'); return; } document.getElementById('step3').scrollIntoView({behavior:'smooth'}); }
 
 function compareFact() {
-  if (!state) { alert('Сначала ответь на вопросы'); return; }
-
+  if (!state) { alert('Сначала пройди опрос'); return; }
   const fE = parseInt(document.getElementById('factExist').value);
   const fG = parseInt(document.getElementById('factGood').value);
-  if (![0,1].includes(fE) || ![0,1].includes(fG)) {
-    alert('Факты должны быть 0 или 1');
-    return;
-  }
-
-  const pE = state.pExist;
-  const pG = state.pTotal;
+  if (![0,1].includes(fE) || ![0,1].includes(fG)) { alert('Факты должны быть 0 или 1'); return; }
+  const pE = state.pExist; const pG = state.pTotal;
   const brier = ((pE - fE) ** 2 + (pG - fG) ** 2) / 2;
-
-  const verdict = brier < 0.25
-    ? 'B < 0,25 → прогноз лучше случайного'
-    : 'B ≥ 0,25 → прогноз не лучше случайного';
-
+  const verdict = brier < 0.25 ? 'B < 0,25 → прогноз лучше случайного' : 'B ≥ 0,25 → прогноз не лучше случайного';
   state.finished = true;
-  saveState();
 
   const res = document.getElementById('finalResult');
-  res.classList.remove('hidden');
-  res.className = 'result ' + (brier < 0.25 ? 'good' : 'bad');
-  res.innerHTML =
-    '<b>Сравнение прогноза и факта</b><br>' +
-    '«Существует»: прогноз ' + pE.toFixed(2) + ', факт ' + fE + ' → ошибка ' + Math.abs(pE - fE).toFixed(3) + '<br>' +
-    '«Хорош»: прогноз ' + pG.toFixed(3) + ', факт ' + fG + ' → ошибка ' + Math.abs(pG - fG).toFixed(3) + '<br>' +
-    '<b>Brier score = ' + brier.toFixed(3) + '</b><br>' + verdict;
+  res.classList.remove('hidden'); res.className = 'result ' + (brier < 0.25 ? 'good' : 'bad');
+  res.innerHTML = '<b>Сравнение прогноза и факта</b><br>«Существует»: прогноз ' + pE.toFixed(2) + ', факт ' + fE + ' → ошибка ' + Math.abs(pE - fE).toFixed(3) + '<br>«Хорош»: прогноз ' + pG.toFixed(3) + ', факт ' + fG + ' → ошибка ' + Math.abs(pG - fG).toFixed(3) + '<br><b>Brier score = ' + brier.toFixed(3) + '</b><br>' + verdict;
 }
 
 function resetAll() {
   if (!confirm('Начать новый проект? Текущие данные будут удалены.')) return;
-  localStorage.removeItem('prob_project_state_v3');
   location.reload();
 }
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-window.onload = function() {
-  loadState();
-  if (state) {
-    document.getElementById('step1').classList.add('hidden');
-    document.getElementById('step2').classList.remove('hidden');
-    document.getElementById('step3').classList.remove('hidden');
-    document.getElementById('step1Result').classList.remove('hidden');
-    document.getElementById('step1Result').className = 'result good';
-    document.getElementById('step1Result').innerHTML =
-      '<b>Проект: ' + escapeHtml(state.name) + '</b><br>' +
-      'P(существует) = ' + state.pExist.toFixed(3) + '<br>' +
-      'P(хорошо | существует) = ' + state.pGoodGivenExist.toFixed(3) + '<br>' +
-      '<b>Текущая P(хорошо) = ' + state.pTotal.toFixed(3) + ' (' + (state.pTotal*100).toFixed(1) + '%)</b>';
-    renderHistory();
-  }
-};
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 </script>
 </body>
 </html>
